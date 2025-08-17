@@ -20,7 +20,26 @@ class MobileNetV3_Household_Small(nn.Module):
     def __init__(self, num_classes=10, width_mult=0.6, linear_size=256, dropout=0.2):
         super().__init__()
         
-        pass
+        # Build a smaller MobileNetV3 Small and shrink the classifier
+        # Torchvision's mobilenet_v3_small does not expose width_mult in all versions,
+        # so we keep the backbone and primarily compress the classifier.
+        self.backbone = models.mobilenet_v3_small(weights="DEFAULT")
+        last_channel = self.backbone.classifier[0].in_features
+        reduced_channel = max(64, int(linear_size))
+        self.backbone.classifier = nn.Sequential(
+            nn.Linear(last_channel, reduced_channel),
+            nn.Hardswish(inplace=True),
+            nn.Dropout(p=dropout, inplace=True),
+            nn.Linear(reduced_channel, num_classes),
+        )
+        
+        # Expose attributes used when re-loading the checkpoint
+        self.width_mult = width_mult
+        self.linear_size = reduced_channel
+        self.dropout = dropout
+        
+        # Wrap backbone for API compatibility
+        self.model = self.backbone
     
     def forward(self, x):
         # Ensure input is correctly sized
@@ -45,7 +64,17 @@ def _knowledge_distillation_loss(student_logits, teacher_logits, targets, temper
     Returns:
         Final loss combining distillation and standard cross entropy
     """
-    pass
+    # Standard KD loss: alpha * T^2 * KL(student/T || teacher/T) + (1-alpha) * CE(student, targets)
+    T = temperature
+    # Distillation term
+    kd_loss = F.kl_div(
+        F.log_softmax(student_logits / T, dim=1),
+        F.softmax(teacher_logits / T, dim=1),
+        reduction='batchmean'
+    ) * (T * T)
+    # Hard-label cross entropy
+    ce_loss = F.cross_entropy(student_logits, targets)
+    return alpha * kd_loss + (1.0 - alpha) * ce_loss
 
 def _distill_single_epoch(
     student_model: nn.Module,
@@ -102,6 +131,10 @@ def _distill_single_epoch(
 
         # TODO: implement forward pass for student and for teacher
         # You need to create the variables: student_outputs and teacher_outputs
+        optimizer.zero_grad()
+        student_outputs = student_model(inputs)
+        with torch.no_grad():
+            teacher_outputs = teacher_model(inputs)
         
         # Compute distillation loss
         loss = _knowledge_distillation_loss(

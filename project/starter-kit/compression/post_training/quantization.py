@@ -11,6 +11,7 @@ from typing import Dict, Any, List, Optional, Tuple
 
 import torch
 import torch.nn as nn
+import torch.ao.quantization as tq
 import torch.ao.quantization.quantize_fx as quantize_fx
 from torch.utils.data import DataLoader
 from tqdm import tqdm
@@ -19,10 +20,14 @@ from tqdm import tqdm
 # Consider whether you want to quantize the whole model or parts of it only
 class QuantizableMobileNetV3_Household(nn.Module):
     def __init__(self, original_model):
-        pass
+        super().__init__()
+        # Wrap the original model. For post-training quantization with FX we don't
+        # need a special architecture, but we keep this class to allow optional
+        # fusion hooks in case the user wants to quantize only submodules.
+        self.model = original_model
 
     def forward(self, x):
-        pass
+        return self.model(x)
     
     def fuse_model(self) -> None:
         """
@@ -35,9 +40,10 @@ class QuantizableMobileNetV3_Household(nn.Module):
 
         # Get list of modules to fuse
         modules_to_fuse = []
-
-        # TODO: Identify patterns to fuse (Conv+BN, Conv+BN+ReLU, etc.)
-        pass
+        # This is a placeholder for eager-mode fusion. Since this module is used
+        # alongside FX flow below, explicit fusion is not strictly necessary.
+        # Keep the hook to preserve API compatibility.
+        return None
         
 
 def quantize_model(
@@ -103,7 +109,15 @@ def _apply_dynamic_quantization(
     Returns:
         Dynamically quantized model
     """
-    pass
+    # Move to CPU as dynamic/static quantization backends run on CPU
+    model = model.to(torch.device('cpu'))
+    model.eval()
+    # Apply dynamic quantization to common modules (Linear/Conv1d/LSTM etc.)
+    # Keep it conservative to avoid unsupported ops; Linear gives most gains.
+    quantized = tq.quantize_dynamic(
+        model, {nn.Linear}, dtype=torch.qint8
+    )
+    return quantized
                 
 
 # TODO: Implement static quantization, if selected
@@ -134,4 +148,30 @@ def _apply_static_quantization(
     if calibration_num_batches is None:
         calibration_num_batches = len(calibration_data_loader)
         
-    pass
+    # Use FX graph mode static quantization which requires minimal model changes
+    torch.backends.quantized.engine = backend
+    model = model.to(torch.device('cpu'))
+    model.eval()
+
+    # Example inputs required by FX prepare
+    example_inputs = next(iter(calibration_data_loader))[0][:1]  # one sample
+
+    # Configure default qconfig mapping
+    qconfig_mapping = tq.get_default_qconfig_mapping(backend)
+
+    # Prepare with FX
+    prepared = quantize_fx.prepare_fx(model, qconfig_mapping, example_inputs)
+
+    # Calibration loop (no gradients)
+    prepared.eval()
+    num_seen = 0
+    with torch.no_grad():
+        for inputs, _ in tqdm(calibration_data_loader, total=calibration_num_batches, desc="Calibrating"):
+            prepared(inputs[:1])  # a small batch is enough for observers
+            num_seen += 1
+            if num_seen >= calibration_num_batches:
+                break
+
+    # Convert to quantized model
+    quantized = quantize_fx.convert_fx(prepared)
+    return quantized

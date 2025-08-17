@@ -76,7 +76,24 @@ def _optimize_with_torchscript(
     if custom_options is None:
         custom_options = {}
     
-    pass
+    # Trace the model. For MobileNet-like models tracing is generally safe.
+    with torch.no_grad():
+        traced = torch.jit.trace(model, dummy_input)
+    
+    # Freeze and optimize for inference
+    try:
+        traced = torch.jit.freeze(traced)
+    except Exception:
+        # Older PyTorch versions may not support freeze for some graphs
+        pass
+    
+    try:
+        traced = torch.jit.optimize_for_inference(traced)
+    except Exception:
+        # If not available, return the traced module as-is
+        pass
+    
+    return traced
 
 
 # TODO: Implement the graph optimization techniques of your choice
@@ -102,7 +119,25 @@ def _optimize_with_torch_fx(
     if custom_options is None:
         custom_options = {}
     
-    pass
+    # Symbolically trace the model
+    gm = fx.symbolic_trace(model)
+    gm.eval()
+    
+    # Apply common graph optimizations
+    try:
+        gm = fuse(gm)
+    except Exception:
+        pass
+    try:
+        gm = remove_dropout(gm)
+    except Exception:
+        pass
+    try:
+        gm = optimize_for_inference(gm)
+    except Exception:
+        pass
+    
+    return gm
 
 
 def verify_model_equivalence(

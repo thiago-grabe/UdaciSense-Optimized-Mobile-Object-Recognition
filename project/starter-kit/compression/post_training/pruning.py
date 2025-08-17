@@ -74,6 +74,11 @@ def prune_model(
     print(f"Final model sparsity: {final_sparsity:.2f}%")
     
     # 5. TODO: Remove pruning reparameterization to make the pruning permanent
+    # Make pruning permanent by removing the reparameterization so that masks
+    # are applied to weights directly and masks are discarded.
+    for module, name in modules_to_prune:
+        if hasattr(module, f"{name}_mask"):
+            prune.remove(module, name)
     
     return model
 
@@ -94,7 +99,9 @@ def _apply_unstructured_pruning(
     Returns:
         Pruned model
     """
-    pass
+    for module, name in modules_to_prune:
+        prune.l1_unstructured(module, name=name, amount=amount)
+    return model
 
 # TODO: Implement random unstructured pruning, if selected
 def _apply_random_unstructured_pruning(
@@ -113,7 +120,9 @@ def _apply_random_unstructured_pruning(
     Returns:
         Pruned model
     """
-    pass
+    for module, name in modules_to_prune:
+        prune.random_unstructured(module, name=name, amount=amount)
+    return model
 
 # TODO: Implement structured pruning, if selected
 def _apply_structured_pruning(
@@ -136,7 +145,18 @@ def _apply_structured_pruning(
     Returns:
         Pruned model
     """
-    pass
+    for module, name in modules_to_prune:
+        # Infer a sensible default pruning dimension if not provided
+        inferred_dim = dim
+        if inferred_dim is None:
+            if isinstance(module, nn.Conv2d):
+                inferred_dim = 0  # prune output channels
+            elif isinstance(module, nn.Linear):
+                inferred_dim = 0  # prune output features
+            else:
+                inferred_dim = 0
+        prune.ln_structured(module, name=name, amount=amount, n=n, dim=inferred_dim)
+    return model
 
 # TODO: Implement global pruning, if selected
 def _apply_global_pruning(
@@ -155,4 +175,11 @@ def _apply_global_pruning(
     Returns:
         Pruned model
     """
-    pass
+    # Build list of parameters to prune across modules for global pruning
+    parameters_to_prune = [(module, name) for module, name in modules_to_prune]
+    prune.global_unstructured(
+        parameters_to_prune,
+        pruning_method=prune.L1Unstructured,
+        amount=amount,
+    )
+    return model

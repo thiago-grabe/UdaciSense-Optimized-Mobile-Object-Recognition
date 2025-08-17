@@ -54,7 +54,26 @@ def compute_sparsity_schedule(
     # TODO: Create schedule
     # Feel free to implement one or all schedule types
     # Remember that sparsity should increase following the schedule type in [start_epoch, end_epoch]
-    sparsity_schedule = None
+    sparsity_schedule = [initial_sparsity for _ in range(epochs)]
+    span = max(1, end_epoch - start_epoch)
+
+    for epoch in range(epochs):
+        if epoch < start_epoch:
+            sparsity_schedule[epoch] = initial_sparsity
+        elif epoch > end_epoch:
+            sparsity_schedule[epoch] = final_sparsity
+        else:
+            t = (epoch - start_epoch) / span
+            if schedule_type == 'linear':
+                s = initial_sparsity + t * (final_sparsity - initial_sparsity)
+            elif schedule_type == 'exponential':
+                # Exponential growth towards final_sparsity
+                # s = final - (final-initial)*exp(-5*t)
+                import math
+                s = final_sparsity - (final_sparsity - initial_sparsity) * math.exp(-5.0 * t)
+            else:  # 'cubic' schedule inspired by Zhu & Gupta
+                s = final_sparsity + (initial_sparsity - final_sparsity) * (1 - t) ** 3
+            sparsity_schedule[epoch] = float(min(max(s, 0.0), 1.0))
     return sparsity_schedule
 
 def prune_model_to_target(
@@ -79,7 +98,30 @@ def prune_model_to_target(
     # Feel free to implement one or all pruning methods
     # Remember that you can find modules to prune with the find_prunable_modules() function
     # and that pruning reparameterization should only be applied once
-    
+    modules_to_prune = find_prunable_modules(model)
+    if only_prune_conv:
+        modules_to_prune = [(m, n) for (m, n) in modules_to_prune if isinstance(m, nn.Conv2d)]
+
+    if pruning_method == 'l1_unstructured':
+        for module, name in modules_to_prune:
+            # Avoid re-applying pruning to already pruned parameters
+            if not hasattr(module, f'{name}_mask'):
+                prune.l1_unstructured(module, name=name, amount=target_sparsity)
+            else:
+                prune.l1_unstructured(module, name=name, amount=target_sparsity)
+    elif pruning_method == 'random_unstructured':
+        for module, name in modules_to_prune:
+            if not hasattr(module, f'{name}_mask'):
+                prune.random_unstructured(module, name=name, amount=target_sparsity)
+            else:
+                prune.random_unstructured(module, name=name, amount=target_sparsity)
+    else:  # global_unstructured and default
+        parameters_to_prune = [(m, n) for (m, n) in modules_to_prune]
+        prune.global_unstructured(
+            parameters_to_prune,
+            pruning_method=prune.L1Unstructured,
+            amount=target_sparsity,
+        )
     return model
 
 
@@ -182,6 +224,14 @@ def train_with_pruning(
         # TODO: Apply pruning if in pruning phase and it's a pruning frequency epoch
         # Remember to use the target sparsity for the current epoch
         # You can use the prune_model_to_target() function to update the model variable directly
+        if start_epoch <= epoch <= end_epoch and ((epoch - start_epoch) % max(1, pruning_frequency) == 0):
+            target_sparsity = sparsity_schedule[epoch]
+            model = prune_model_to_target(
+                model,
+                target_sparsity=target_sparsity,
+                pruning_method=pruning_method,
+                only_prune_conv=only_prune_conv,
+            )
         
         # Get current sparsity (for logging)
         current_sparsity = calculate_sparsity(model)
