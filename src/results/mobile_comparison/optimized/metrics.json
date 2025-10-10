@@ -1,0 +1,35 @@
+{
+    "accuracy": {
+        "top1_acc": 89.6,
+        "top5_acc": 99.8
+    },
+    "per_class_accuracy": {
+        "clock": 95.0,
+        "keyboard": 93.0,
+        "lamp": 92.0,
+        "telephone": 88.0,
+        "television": 92.0,
+        "bed": 85.0,
+        "chair": 94.0,
+        "couch": 74.0,
+        "table": 88.0,
+        "wardrobe": 95.0
+    },
+    "timing": {
+        "cpu": {
+            "total_time_ms": 9251.367807388306,
+            "avg_time_ms": 92.51367807388306,
+            "fps": 10.809212441012045
+        }
+    },
+    "size": {
+        "total_params": 968658,
+        "trainable_params": 968658,
+        "model_size_bytes": 3874633,
+        "model_size_mb": 3.6951379776000977
+    },
+    "memory": {
+        "peak_memory_mb": null,
+        "allocated_memory_mb": null
+    }
+}

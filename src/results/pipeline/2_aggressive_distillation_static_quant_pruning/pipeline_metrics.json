@@ -1,0 +1,210 @@
+{
+    "pipeline_name": "2_aggressive_distillation_static_quant_pruning",
+    "steps": [
+        {
+            "step_number": 1,
+            "step_name": "Aggressive Knowledge Distillation",
+            "metrics": {
+                "accuracy": {
+                    "top1_acc": 39.8,
+                    "top5_acc": 81.6
+                },
+                "per_class_accuracy": {
+                    "clock": 98.0,
+                    "keyboard": 76.0,
+                    "lamp": 92.0,
+                    "telephone": 0.0,
+                    "television": 19.0,
+                    "bed": 0.0,
+                    "chair": 0.0,
+                    "couch": 33.0,
+                    "table": 18.0,
+                    "wardrobe": 62.0
+                },
+                "timing": {
+                    "cpu": {
+                        "total_time_ms": 8904.772758483887,
+                        "avg_time_ms": 89.04772758483887,
+                        "fps": 11.229932836267666
+                    }
+                },
+                "size": {
+                    "total_params": 1020938,
+                    "trainable_params": 1020938,
+                    "model_size_bytes": 4256517,
+                    "model_size_mb": 4.059330940246582
+                },
+                "memory": {
+                    "peak_memory_mb": null,
+                    "allocated_memory_mb": null
+                }
+            }
+        },
+        {
+            "step_number": 2,
+            "step_name": "Light Structured Pruning",
+            "metrics": {
+                "accuracy": {
+                    "top1_acc": 10.0,
+                    "top5_acc": 50.8
+                },
+                "per_class_accuracy": {
+                    "clock": 100.0,
+                    "keyboard": 0.0,
+                    "lamp": 0.0,
+                    "telephone": 0.0,
+                    "television": 0.0,
+                    "bed": 0.0,
+                    "chair": 0.0,
+                    "couch": 0.0,
+                    "table": 0.0,
+                    "wardrobe": 0.0
+                },
+                "timing": {
+                    "cpu": {
+                        "total_time_ms": 9047.205209732056,
+                        "avg_time_ms": 90.47205209732056,
+                        "fps": 11.053137149186165
+                    }
+                },
+                "size": {
+                    "total_params": 1020938,
+                    "trainable_params": 1020938,
+                    "model_size_bytes": 4256517,
+                    "model_size_mb": 4.059330940246582
+                },
+                "memory": {
+                    "peak_memory_mb": null,
+                    "allocated_memory_mb": null
+                }
+            }
+        },
+        {
+            "step_number": 3,
+            "step_name": "Static Quantization",
+            "metrics": {
+                "accuracy": {
+                    "top1_acc": 10.0,
+                    "top5_acc": 50.4
+                },
+                "per_class_accuracy": {
+                    "clock": 100.0,
+                    "keyboard": 0.0,
+                    "lamp": 0.0,
+                    "telephone": 0.0,
+                    "television": 0.0,
+                    "bed": 0.0,
+                    "chair": 0.0,
+                    "couch": 0.0,
+                    "table": 0.0,
+                    "wardrobe": 0.0
+                },
+                "timing": {
+                    "cpu": {
+                        "total_time_ms": 430.93204498291016,
+                        "avg_time_ms": 4.309320449829102,
+                        "fps": 232.0551492149204
+                    }
+                },
+                "size": {
+                    "total_params": 0,
+                    "trainable_params": 0,
+                    "model_size_bytes": 1140207,
+                    "model_size_mb": 1.087386131286621
+                },
+                "memory": {
+                    "peak_memory_mb": null,
+                    "allocated_memory_mb": null
+                }
+            }
+        },
+        {
+            "step_number": 4,
+            "step_name": "TorchScript Optimization",
+            "metrics": {
+                "accuracy": {
+                    "top1_acc": 10.0,
+                    "top5_acc": 50.4
+                },
+                "per_class_accuracy": {
+                    "clock": 100.0,
+                    "keyboard": 0.0,
+                    "lamp": 0.0,
+                    "telephone": 0.0,
+                    "television": 0.0,
+                    "bed": 0.0,
+                    "chair": 0.0,
+                    "couch": 0.0,
+                    "table": 0.0,
+                    "wardrobe": 0.0
+                },
+                "timing": {
+                    "cpu": {
+                        "total_time_ms": 271.8207836151123,
+                        "avg_time_ms": 2.718207836151123,
+                        "fps": 367.88945521397704
+                    }
+                },
+                "size": {
+                    "total_params": 274100,
+                    "trainable_params": 274100,
+                    "model_size_bytes": 1096403,
+                    "model_size_mb": 1.0456113815307617
+                },
+                "memory": {
+                    "peak_memory_mb": null,
+                    "allocated_memory_mb": null
+                }
+            }
+        }
+    ],
+    "final_metrics": {
+        "accuracy": {
+            "top1_acc": 10.0,
+            "top5_acc": 50.4
+        },
+        "per_class_accuracy": {
+            "clock": 100.0,
+            "keyboard": 0.0,
+            "lamp": 0.0,
+            "telephone": 0.0,
+            "television": 0.0,
+            "bed": 0.0,
+            "chair": 0.0,
+            "couch": 0.0,
+            "table": 0.0,
+            "wardrobe": 0.0
+        },
+        "timing": {
+            "cpu": {
+                "total_time_ms": 269.9131965637207,
+                "avg_time_ms": 2.699131965637207,
+                "fps": 370.48948059266957
+            }
+        },
+        "size": {
+            "total_params": 274100,
+            "trainable_params": 274100,
+            "model_size_bytes": 1096403,
+            "model_size_mb": 1.0456113815307617
+        },
+        "memory": {
+            "peak_memory_mb": null,
+            "allocated_memory_mb": null
+        }
+    },
+    "final_comparison": {
+        "name": "pipeline/2_aggressive_distillation_static_quant_pruning",
+        "model_size_mb": 1.0456113815307617,
+        "total_params": 274100,
+        "accuracy": 10.0,
+        "size_reduction": 0.8244727593322234,
+        "params_reduction": 0.8206276266175252,
+        "accuracy_change": 0.0,
+        "requirements_met": true,
+        "cpu_inference_time_ms": 2.6540589332580566,
+        "cpu_inference_speedup": 32.791110795702096,
+        "cuda_inference_time_ms": null,
+        "cuda_inference_speedup": null
+    }
+}

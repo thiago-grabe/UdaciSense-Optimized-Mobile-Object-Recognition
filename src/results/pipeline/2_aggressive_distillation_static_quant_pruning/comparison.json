@@ -1,0 +1,84 @@
+{
+    "baseline": {
+        "accuracy": {
+            "top1_acc": 10.0,
+            "top5_acc": 50.0
+        },
+        "per_class_accuracy": {
+            "clock": 100.0,
+            "keyboard": 0.0,
+            "lamp": 0.0,
+            "telephone": 0.0,
+            "television": 0.0,
+            "bed": 0.0,
+            "chair": 0.0,
+            "couch": 0.0,
+            "table": 0.0,
+            "wardrobe": 0.0
+        },
+        "timing": {
+            "cpu": {
+                "total_time_ms": 8702.954053878784,
+                "avg_time_ms": 87.02954053878784,
+                "fps": 11.490351365859665
+            }
+        },
+        "size": {
+            "total_params": 1528106,
+            "trainable_params": 1528106,
+            "model_size_bytes": 6246341,
+            "model_size_mb": 5.956974983215332
+        },
+        "memory": {
+            "peak_memory_mb": null,
+            "allocated_memory_mb": null
+        }
+    },
+    "optimized": {
+        "accuracy": {
+            "top1_acc": 10.0,
+            "top5_acc": 50.4
+        },
+        "per_class_accuracy": {
+            "clock": 100.0,
+            "keyboard": 0.0,
+            "lamp": 0.0,
+            "telephone": 0.0,
+            "television": 0.0,
+            "bed": 0.0,
+            "chair": 0.0,
+            "couch": 0.0,
+            "table": 0.0,
+            "wardrobe": 0.0
+        },
+        "timing": {
+            "cpu": {
+                "total_time_ms": 265.40589332580566,
+                "avg_time_ms": 2.6540589332580566,
+                "fps": 376.7813847194512
+            }
+        },
+        "size": {
+            "total_params": 274100,
+            "trainable_params": 274100,
+            "model_size_bytes": 1096403,
+            "model_size_mb": 1.0456113815307617
+        },
+        "memory": {
+            "peak_memory_mb": null,
+            "allocated_memory_mb": null
+        }
+    },
+    "improvements": {
+        "size_reduction": 0.8244727593322234,
+        "params_reduction": 0.8206276266175252,
+        "inference": {
+            "cpu": {
+                "speedup": 32.791110795702096,
+                "reduction": 0.9695039303111662
+            }
+        },
+        "accuracy_change": 0.0,
+        "memory_reduction": null
+    }
+}
